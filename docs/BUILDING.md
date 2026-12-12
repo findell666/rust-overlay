@@ -86,12 +86,23 @@ radius, rerun, done — no binary asset that nobody can edit.
 
 ## Releases
 
-Push a tag and GitHub Actions does the rest:
+Bump the version with `npm version`, then push the commit and the tag; GitHub Actions does the
+rest:
 
 ```bash
-git tag v0.2.0
-git push origin v0.2.0
+npm version prerelease --preid alpha   # 0.0.1-alpha.2 -> 0.0.1-alpha.3 (next alpha)
+npm version prerelease --preid beta    # 0.0.1-alpha.3 -> 0.0.1-beta.0  (switch to beta)
+npm version patch                      # 0.0.1-beta.0  -> 0.0.1         (final release)
+npm version minor                      # 0.0.1         -> 0.1.0
+git push origin HEAD --follow-tags
 ```
+
+Always bump through `npm version`, never by editing `package.json` by hand. It updates
+`package.json` and `package-lock.json` together, commits them and creates the matching `v<version>`
+tag. A hand edit leaves the lockfile on the old version, and `npm ci` (the first step of the
+release workflow) then refuses to run, which is what happened on alpha.1. The installer names are
+taken from the `package.json` version, so the tag and the package must agree. A tag containing
+`-` (any prerelease) is published as a GitHub prerelease.
 
 `.github/workflows/release.yml` builds on `windows-latest`, packages both binaries, and opens a
 **draft** release with them attached. Review it, then publish. The workflow needs no game
