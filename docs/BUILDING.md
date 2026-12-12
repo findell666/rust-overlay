@@ -25,6 +25,11 @@ npm install
 npm start
 ```
 
+Run `npm ci` again after pulling any change to `package.json` or `package-lock.json`. Git updates
+the manifest but not `node_modules`, and both `npm start` and `npm run dist` use whatever is
+installed there. If the `electron=` version printed by `npm run dist` doesn't match
+`package.json`, this step was missed.
+
 `npm start` goes through `scripts/start.js`, which launches Electron directly rather than
 through the npm wrapper — see [the antivirus note](#if-your-antivirus-eats-electronexe) for why.
 
@@ -155,12 +160,17 @@ Work around it by putting an Electron distribution somewhere else and pointing t
 it:
 
 ```powershell
-$zip = "$env:LOCALAPPDATA\electron\Cache\<hash>\electron-v43.4.0-win32-x64.zip"
-Expand-Archive $zip -DestinationPath C:\electron-43
-Set-Content electron-dist.txt "C:\electron-43"
+$v = node -p "require('./node_modules/electron/package.json').version"   # e.g. 45.7.0
+$zip = "$env:LOCALAPPDATA\electron\Cache\<hash>\electron-v$v-win32-x64.zip"
+Expand-Archive $zip -DestinationPath "C:\electron-$v"
+Set-Content electron-dist.txt "C:\electron-$v"
 npm start
 ```
 
 `scripts/start.js` picks that file up and launches the binary directly, bypassing the npm
 package entirely. `ELECTRON_OVERRIDE_DIST_PATH` takes precedence if it is set.
 `electron-dist.txt` is gitignored — it is machine-specific by nature.
+
+The override pins `npm start` to that exact distribution. **Redo these steps whenever the
+Electron version in `package.json` changes**, or development keeps running the old Electron
+while `npm run dist` packages the new one.
