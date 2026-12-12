@@ -17,12 +17,17 @@
     "dist:dir": "node node_modules/electron-builder/cli.js --win --dir --publish never"
   },
   "devDependencies": {
-    "electron": "^43.4.0",
-    "electron-builder": "^26.15.3",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
     "pngjs": "^7.0.0"
   },
   "dependencies": {
     "koffi": "^3.1.5"
+  },
+  "overrides": {
+    "tar": "^8.1.7",
+    "@electron/asar": "^4.3.4",
+    "minimatch@>=7.0.0 <11.0.8": "^11.0.12"
   },
   "license": "MIT",
   "build": {
